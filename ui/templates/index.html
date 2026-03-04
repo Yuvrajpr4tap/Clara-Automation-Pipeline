@@ -1,0 +1,29 @@
+<html>
+<head>
+<title>Clara Agent Dashboard</title>
+</head>
+
+<body>
+
+<h1>Clara Agent Automation Dashboard</h1>
+
+<h3>Summary Metrics</h3>
+
+<p>Total Accounts: {{total_accounts}}</p>
+<p>Agents v1 Generated: {{v1_count}}</p>
+<p>Agents Updated to v2: {{v2_count}}</p>
+
+<h3>Accounts</h3>
+
+<ul>
+{% for acc in accounts %}
+<li>
+<a href="/account/{{acc}}">
+{{acc}}
+</a>
+</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>

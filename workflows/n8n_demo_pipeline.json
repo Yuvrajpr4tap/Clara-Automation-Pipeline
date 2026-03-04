@@ -1,0 +1,98 @@
+{
+  "name": "Demo Call → Preliminary Agent Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "demo_transcript",
+              "value": "Customer wants an AI voice agent for inbound support. Needs CRM integration with HubSpot and call analytics."
+            }
+          ]
+        }
+      },
+      "id": "input",
+      "name": "Demo Transcript",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:8000/extract_account_memo",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{ \"transcript\": \"{{$json[\"demo_transcript\"]}}\" }"
+      },
+      "id": "accountMemo",
+      "name": "Generate Account Memo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:8000/generate_agent_spec",
+        "jsonParameters": true,
+        "bodyParametersJson": "{ \"account_memo\": {{$json}} }"
+      },
+      "id": "agentSpec",
+      "name": "Generate Agent Spec",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "agent_spec.json",
+        "dataPropertyName": "data"
+      },
+      "id": "saveFile",
+      "name": "Save Agent Spec",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "create",
+        "workspace": "default",
+        "name": "Create Implementation Task"
+      },
+      "id": "createTask",
+      "name": "Create Task",
+      "type": "n8n-nodes-base.asana",
+      "typeVersion": 1,
+      "position": [1200, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Demo Transcript", "type": "main", "index": 0 }]]
+    },
+    "Demo Transcript": {
+      "main": [[{ "node": "Generate Account Memo", "type": "main", "index": 0 }]]
+    },
+    "Generate Account Memo": {
+      "main": [[{ "node": "Generate Agent Spec", "type": "main", "index": 0 }]]
+    },
+    "Generate Agent Spec": {
+      "main": [[{ "node": "Save Agent Spec", "type": "main", "index": 0 }]]
+    },
+    "Save Agent Spec": {
+      "main": [[{ "node": "Create Task", "type": "main", "index": 0 }]]
+    }
+  }
+}

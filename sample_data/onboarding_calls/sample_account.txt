@@ -1,0 +1,5 @@
+We want emergency sprinkler calls routed directly to dispatch.
+
+Our business hours are Monday through Friday from 7am to 5pm.
+
+Also, never create sprinkler jobs in ServiceTrade.

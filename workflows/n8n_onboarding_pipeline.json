@@ -1,0 +1,81 @@
+{
+  "name": "Onboarding → Agent Update Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "onboarding_notes",
+              "value": "Client wants multilingual support and CRM integration with Salesforce."
+            }
+          ]
+        }
+      },
+      "id": "input",
+      "name": "Onboarding Notes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:8000/extract_updates",
+        "jsonParameters": true,
+        "bodyParametersJson": "{ \"notes\": \"{{$json[\"onboarding_notes\"]}}\" }"
+      },
+      "id": "extractUpdates",
+      "name": "Extract Requirement Updates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:8000/update_agent_spec",
+        "jsonParameters": true,
+        "bodyParametersJson": "{ \"updates\": {{$json}} }"
+      },
+      "id": "updateSpec",
+      "name": "Update Agent Spec",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "agent_spec_v2.json",
+        "dataPropertyName": "data"
+      },
+      "id": "saveFile",
+      "name": "Save Updated Spec",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Onboarding Notes", "type": "main", "index": 0 }]]
+    },
+    "Onboarding Notes": {
+      "main": [[{ "node": "Extract Requirement Updates", "type": "main", "index": 0 }]]
+    },
+    "Extract Requirement Updates": {
+      "main": [[{ "node": "Update Agent Spec", "type": "main", "index": 0 }]]
+    },
+    "Update Agent Spec": {
+      "main": [[{ "node": "Save Updated Spec", "type": "main", "index": 0 }]]
+    }
+  }
+}

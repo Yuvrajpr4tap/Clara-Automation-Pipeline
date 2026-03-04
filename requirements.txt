@@ -1,0 +1,8 @@
+requests
+pydantic
+python-dotenv
+openai-whisper
+tqdm
+fastapi
+uvicorn
+jinja2
